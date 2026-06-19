@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leitura Estendida — Trigonometria 9º ano</title>
+<link href="https://fonts.googleapis.com/css2?family=Saira:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a2440; --bg2:#0c2c4d; --paper:#0f3258; --paper2:#143e6b;
+    --line:rgba(150,200,255,.10); --line2:rgba(150,200,255,.22);
+    --ink:#e6effb; --ink2:#9bb6d6; --ink3:#6f8db0;
+    --cyan:#5ec8e8; --amber:#ffc24b; --white:#ffffff;
+    --green:#5fe0a0; --red:#ff7a8c;
+    --borda:#1c4570; --borda2:#2a5a8f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--ink);font-family:'Inter',sans-serif;font-size:17px;line-height:1.7;min-height:100vh;padding-bottom:40px;}
+  body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:38px 38px;pointer-events:none;z-index:0;}
+
+  /* SAVE BAR */
+  #save-bar{position:sticky;top:0;z-index:120;background:rgba(8,32,58,.97);border-bottom:1px solid var(--borda2);padding:8px 16px;backdrop-filter:blur(8px);display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-family:'Space Mono',monospace;font-size:11px;}
+  .save-info{color:var(--cyan);letter-spacing:.5px;}
+  .save-info b{color:var(--ink);}
+  .save-btns{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;}
+  .save-btn{background:transparent;border:1px solid var(--borda2);color:var(--ink2);font-family:'Space Mono',monospace;font-size:10px;padding:5px 10px;border-radius:6px;cursor:pointer;transition:.2s;letter-spacing:.5px;}
+  .save-btn:hover{border-color:var(--cyan);color:var(--cyan);}
+  .save-btn.danger:hover{border-color:var(--red);color:var(--red);}
+
+  /* PROGRESS */
+  #progress-bar{position:sticky;top:39px;z-index:110;background:rgba(8,32,58,.95);border-bottom:1px solid var(--borda);padding:12px 16px;backdrop-filter:blur(8px);}
+  .prog-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+  .prog-label{font-family:'Space Mono',monospace;font-size:11px;color:var(--cyan);letter-spacing:1.5px;white-space:nowrap;}
+  .dots-wrap{display:flex;gap:8px;flex-wrap:wrap;}
+  .dot{width:30px;height:30px;border-radius:7px;background:var(--paper);border:1.5px solid var(--borda2);display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:11px;color:var(--ink3);cursor:pointer;transition:.3s;}
+  .dot.active{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 12px rgba(94,200,232,.3);}
+  .dot.done{background:var(--green);border-color:var(--green);color:#06351f;font-weight:700;}
+  .dot.locked{opacity:.4;}
+  .bar-track{width:100%;height:4px;background:var(--borda);border-radius:2px;margin-top:10px;overflow:hidden;}
+  .bar-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--amber));border-radius:2px;transition:width .6s ease;width:0%;}
+
+  /* HEADER */
+  header{position:relative;z-index:1;text-align:center;padding:46px 20px 30px;}
+  .kicker{font-family:'Space Mono',monospace;font-size:11px;color:var(--amber);letter-spacing:4px;margin-bottom:14px;}
+  header h1{font-family:'Saira',sans-serif;font-size:clamp(26px,5.5vw,46px);font-weight:800;color:var(--white);line-height:1.1;letter-spacing:.5px;}
+  header h1 span{color:var(--cyan);}
+  .header-sub{margin-top:14px;font-size:14px;color:var(--ink2);font-family:'Space Mono',monospace;letter-spacing:1px;}
+  .blue-rule{max-width:520px;margin:22px auto 0;height:1px;background:var(--line2);position:relative;}
+  .blue-rule::before,.blue-rule::after{content:'';position:absolute;top:-4px;width:9px;height:9px;border:1px solid var(--line2);transform:rotate(45deg);}
+  .blue-rule::before{left:0;}.blue-rule::after{right:0;}
+
+  .container{max-width:880px;margin:0 auto;padding:0 18px;position:relative;z-index:1;}
+
+  /* SECTION (PRANCHA) */
+  .prancha{margin-bottom:26px;border:1px solid var(--borda2);border-radius:14px;overflow:hidden;background:var(--paper);position:relative;transition:opacity .4s,border-color .4s;}
+  .prancha.bloqueada{opacity:.45;pointer-events:none;}
+  .prancha.aprovada{border-color:var(--green);}
+  .lock-overlay{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(8,32,58,.55);font-family:'Space Mono',monospace;font-size:12px;color:var(--ink2);letter-spacing:1px;}
+  .lock-icon{font-size:30px;}
+
+  .prancha-head{display:flex;align-items:center;gap:14px;padding:18px 20px;background:var(--paper2);border-bottom:1px solid var(--borda);cursor:pointer;user-select:none;}
+  .prancha-tag{font-family:'Space Mono',monospace;font-size:10px;font-weight:700;color:var(--cyan);background:rgba(94,200,232,.1);border:1px solid var(--cyan);border-radius:5px;padding:4px 9px;letter-spacing:1.5px;white-space:nowrap;}
+  .prancha-titulo{font-family:'Saira',sans-serif;font-size:clamp(15px,2.6vw,19px);font-weight:700;color:var(--white);flex:1;}
+  .prancha-chev{color:var(--ink3);font-size:13px;transition:.3s;}
+
+  .prancha-body{max-height:0;overflow:hidden;transition:max-height .5s ease;}
+  .prancha.aberto .prancha-body{max-height:9000px;}
+  .prancha.aberto .prancha-chev{transform:rotate(180deg);}
+  .body-inner{padding:24px 22px;}
+
+  .texto{font-size:16.5px;color:#d7e6f7;line-height:1.75;margin-bottom:8px;}
+  .texto p{margin-bottom:14px;}
+  .texto strong{color:var(--white);}
+  .texto .hl{color:var(--cyan);font-weight:600;}
+  .formula{display:inline-block;background:rgba(94,200,232,.08);border:1px solid var(--borda2);border-radius:6px;padding:2px 9px;font-family:'Space Mono',monospace;font-size:15px;color:var(--cyan);margin:0 2px;}
+  .formula-bloco{background:var(--bg2);border:1px dashed var(--borda2);border-radius:10px;padding:16px 18px;margin:16px 0;text-align:center;font-family:'Space Mono',monospace;font-size:16px;color:var(--amber);line-height:2;}
+
+  .nota-obra{background:rgba(255,194,75,.07);border-left:3px solid var(--amber);border-radius:0 8px 8px 0;padding:12px 16px;margin:16px 0;font-size:15px;color:#f0dcb0;}
+  .nota-obra b{color:var(--amber);}
+
+  /* tabela notáveis */
+  .tab-nota{width:100%;border-collapse:collapse;margin:18px 0;font-family:'Space Mono',monospace;font-size:15px;}
+  .tab-nota th,.tab-nota td{border:1px solid var(--borda2);padding:10px 8px;text-align:center;}
+  .tab-nota th{background:var(--paper2);color:var(--cyan);font-weight:700;}
+  .tab-nota td:first-child{background:var(--paper2);color:var(--amber);font-weight:700;}
+  .tab-nota td{color:var(--ink);}
+
+  /* FIXAÇÃO */
+  .fix-label{font-family:'Space Mono',monospace;font-size:12px;color:var(--amber);letter-spacing:2px;margin:24px 0 14px;padding-top:18px;border-top:1px dashed var(--borda2);}
+  .fix-q{background:var(--bg2);border:1px solid var(--borda);border-radius:11px;padding:18px;margin-bottom:14px;}
+  .fix-enun{font-size:15.5px;font-weight:600;color:#dcebff;color:#e2eefb;margin-bottom:14px;}
+  .fix-enun .qn{display:inline-block;font-family:'Space Mono',monospace;color:var(--cyan);margin-right:6px;}
+  .alts{display:flex;flex-direction:column;gap:9px;}
+  .alt{display:flex;align-items:center;gap:11px;background:transparent;border:1px solid var(--borda2);border-radius:9px;padding:11px 14px;cursor:pointer;color:var(--ink);font-family:'Inter',sans-serif;font-size:15px;text-align:left;transition:.2s;width:100%;}
+  .alt:hover:not(:disabled){border-color:var(--cyan);background:rgba(94,200,232,.05);}
+  .alt.sel{border-color:var(--amber);background:rgba(255,194,75,.08);}
+  .alt.certa{border-color:var(--green)!important;background:rgba(95,224,160,.1)!important;color:var(--green);}
+  .alt.errou{border-color:var(--red)!important;background:rgba(255,122,140,.1)!important;color:var(--red);}
+  .alt-l{min-width:26px;height:26px;background:var(--paper2);border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:12px;font-weight:700;color:var(--ink3);flex-shrink:0;transition:.2s;}
+  .alt.sel .alt-l{background:var(--amber);color:#3a2700;}
+  .alt.certa .alt-l{background:var(--green);color:#06351f;}
+  .alt.errou .alt-l{background:var(--red);color:#3a0010;}
+  .exp{display:none;margin-top:11px;border-radius:8px;padding:11px 14px;font-size:14px;line-height:1.6;}
+  .exp.show{display:block;}
+  .exp.ok{background:rgba(95,224,160,.07);border:1px solid rgba(95,224,160,.25);color:#a8e8c8;}
+  .exp.no{background:rgba(255,122,140,.07);border:1px solid rgba(255,122,140,.25);color:#f0b8c0;}
+  .exp b{color:var(--amber);}
+
+  .fix-actions{margin-top:18px;}
+  .btn{font-family:'Saira',sans-serif;font-weight:700;font-size:13px;letter-spacing:1.5px;border-radius:9px;cursor:pointer;transition:.25s;padding:13px 26px;border:2px solid;}
+  .btn-corrigir{background:transparent;border-color:var(--cyan);color:var(--cyan);width:100%;}
+  .btn-corrigir:hover:not(:disabled){background:var(--cyan);color:#06283a;}
+  .btn-corrigir:disabled{opacity:.3;cursor:not-allowed;}
+  .btn-prox{display:none;background:var(--green);border-color:var(--green);color:#06351f;width:100%;margin-top:10px;}
+  .btn-prox:hover{filter:brightness(1.1);}
+  .btn-refazer{display:none;background:transparent;border-color:var(--amber);color:var(--amber);width:100%;margin-top:10px;}
+  .btn-refazer:hover{background:var(--amber);color:#3a2700;}
+
+  .placar{display:none;text-align:center;font-family:'Space Mono',monospace;font-size:14px;margin-top:16px;padding:12px;border-radius:9px;}
+  .placar.pass{background:rgba(95,224,160,.1);border:1px solid var(--green);color:var(--green);}
+  .placar.fail{background:rgba(255,194,75,.1);border:1px solid var(--amber);color:var(--amber);}
+
+  /* FINAL */
+  #final{display:none;text-align:center;margin:30px 0 10px;}
+  .final-card{background:var(--paper);border:1px solid var(--green);border-radius:16px;padding:40px 28px;}
+  .final-emoji{font-size:54px;margin-bottom:10px;}
+  .final-title{font-family:'Saira',sans-serif;font-size:26px;font-weight:800;color:var(--white);margin-bottom:6px;}
+  .final-sub{font-family:'Space Mono',monospace;font-size:12px;color:var(--ink2);letter-spacing:1px;margin-bottom:22px;}
+  .stats{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-bottom:24px;}
+  .stat{background:var(--bg2);border:1px solid var(--borda2);border-radius:11px;padding:16px 22px;min-width:96px;}
+  .stat-n{font-family:'Saira',sans-serif;font-size:30px;font-weight:800;}
+  .stat-l{font-family:'Space Mono',monospace;font-size:10px;color:var(--ink2);letter-spacing:1px;margin-top:4px;}
+  .next-step{background:rgba(94,200,232,.06);border:1px dashed var(--cyan);border-radius:11px;padding:16px;font-size:15px;color:#cfe6f7;}
+  .next-step b{color:var(--cyan);}
+
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--paper2);border:1px solid var(--cyan);color:var(--ink);font-family:'Space Mono',monospace;font-size:12px;padding:12px 20px;border-radius:10px;z-index:300;transition:transform .3s;box-shadow:0 8px 30px rgba(0,0,0,.4);}
+  .toast.show{transform:translateX(-50%) translateY(0);}
+
+  @media(max-width:600px){.body-inner{padding:18px 15px;}.save-btns{margin-left:0;}.prog-label{font-size:10px;}}
+</style>
+</head>
+<body>
+
+<!-- BARRA DE SALVAMENTO -->
+<div id="save-bar">
+  <span class="save-info">💾 <b id="save-status">Progresso salvo automaticamente</b></span>
+  <span class="save-info" id="save-time"></span>
+  <div class="save-btns">
+    <button class="save-btn" onclick="exportar()">📥 EXPORTAR</button>
+    <button class="save-btn" onclick="document.getElementById('imp-file').click()">📤 IMPORTAR</button>
+    <button class="save-btn danger" onclick="zerarTudo()">🗑️ ZERAR TUDO</button>
+    <input type="file" id="imp-file" accept=".json" style="display:none" onchange="importar(event)">
+  </div>
+</div>
+
+<!-- BARRA DE PROGRESSO -->
+<div id="progress-bar">
+  <div class="prog-top">
+    <span class="prog-label">// MAPA DA OBRA</span>
+    <div class="dots-wrap" id="dots"></div>
+    <span class="prog-label" id="prog-pct" style="margin-left:auto">0%</span>
+  </div>
+  <div class="bar-track"><div class="bar-fill" id="bar-fill"></div></div>
+</div>
+
+<header>
+  <div class="kicker">// 9º ANO · MATEMÁTICA · CAP. 10</div>
+  <h1>ENGENHARIA DAS <span>SOMBRAS</span></h1>
+  <div class="header-sub">Leitura Estendida com Fixação · Razões Trigonométricas</div>
+  <div class="blue-rule"></div>
+</header>
+
+<div class="container" id="pranchas-wrap"></div>
+
+<div class="container">
+  <div id="final">
+    <div class="final-card">
+      <div class="final-emoji">📐✅</div>
+      <div class="final-title">OBRA CONCLUÍDA!</div>
+      <div class="final-sub">// Todas as pranchas foram aprovadas na vistoria</div>
+      <div class="stats" id="stats"></div>
+      <div class="next-step">
+        🔵 <b>Próximo passo:</b> abra o <b>Resumo Interativo</b> para revisar as regras rapidinho e depois encare o <b>Simulado</b> para treinar como na prova.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== CONTEÚDO ===================== */
+const SECOES = [
+  {
+    tag:"PRANCHA 01", titulo:"Anatomia do Triângulo Retângulo",
+    texto:`
+      <p>Toda a trigonometria deste capítulo mora dentro de uma figura só: o <strong>triângulo retângulo</strong> — aquele que tem um ângulo de exatos <span class="hl">90°</span> (o ângulo reto, marcado com um quadradinho).</p>
+      <p>Esse triângulo tem três lados com nomes próprios. O lado maior, que fica sempre <strong>de frente para o ângulo de 90°</strong>, é a <span class="hl">hipotenusa</span>. Os outros dois lados, que se encontram e formam o ângulo reto, são os <span class="hl">catetos</span>.</p>
+      <p>Quando escolhemos um dos ângulos agudos (menores que 90°) para trabalhar — vamos chamá-lo de α (alfa) — os catetos ganham apelidos <strong>em relação a esse ângulo</strong>: o <span class="hl">cateto oposto</span> é o que fica "de frente" para α (não encosta nele), e o <span class="hl">cateto adjacente</span> é o que toca α junto com a hipotenusa.</p>
+      <div class="nota-obra"><b>Pensa como engenheiro:</b> a hipotenusa é a "rampa", o cateto oposto é a "altura" e o cateto adjacente é a "distância no chão". É assim que medimos torres, montanhas e sombras sem precisar de uma régua gigante.</div>
+    `,
+    ex:[
+      {enun:"O maior lado de um triângulo retângulo, que fica sempre de frente para o ângulo de 90°, é chamado de:",
+       alts:["Hipotenusa","Cateto oposto","Cateto adjacente","Bissetriz"],c:0,
+       exp:"A hipotenusa é o lado oposto ao ângulo reto e o maior dos três lados.",
+       expn:"Catetos são os lados que formam o ângulo de 90° (são menores). Bissetriz não é lado de triângulo."},
+      {enun:"Em relação a um ângulo agudo α, o cateto que fica 'de frente' para ele (não encosta no ângulo) é o:",
+       alts:["Cateto oposto","Cateto adjacente","A própria hipotenusa","Cateto reto"],c:0,
+       exp:"Oposto = está de frente, não toca o ângulo α.",
+       expn:"O adjacente é o que toca α. A hipotenusa não é cateto. 'Cateto reto' não existe."},
+      {enun:"Um triângulo retângulo tem catetos de 6 cm e 8 cm e hipotenusa de 10 cm. Em relação ao ângulo α que está de frente para o lado de 6 cm, quanto mede o cateto oposto?",
+       alts:["6 cm","8 cm","10 cm","14 cm"],c:0,
+       exp:"O cateto oposto a α é justamente o lado que está de frente para ele: 6 cm.",
+       expn:"8 cm é o cateto adjacente. 10 cm é a hipotenusa. 14 cm não é lado dessa figura."},
+      {enun:"Os dois lados de um triângulo retângulo que se encontram e formam o ângulo de 90° são chamados de:",
+       alts:["Catetos","Hipotenusas","Diagonais","Medianas"],c:0,
+       exp:"Os lados que formam o ângulo reto são os dois catetos.",
+       expn:"Hipotenusa é só uma (a do lado oposto ao 90°). Diagonais e medianas não fazem parte dessa definição."}
+    ]
+  },
+  {
+    tag:"PRANCHA 02", titulo:"As Três Razões: seno, cosseno e tangente",
+    texto:`
+      <p>Agora que sabemos os nomes dos lados, vamos às três ferramentas mais usadas da trigonometria. Elas são <strong>divisões (razões)</strong> entre os lados, e cada uma tem um nome:</p>
+      <div class="formula-bloco">
+        sen α = cateto oposto ÷ hipotenusa<br>
+        cos α = cateto adjacente ÷ hipotenusa<br>
+        tg α = cateto oposto ÷ cateto adjacente
+      </div>
+      <p>Para não esquecer, muita gente usa o macete <span class="hl">SOH-CAH-TOA</span>: <strong>S</strong>eno = <strong>O</strong>posto sobre <strong>H</strong>ipotenusa, <strong>C</strong>osseno = <strong>A</strong>djacente sobre <strong>H</strong>ipotenusa, <strong>T</strong>angente = <strong>O</strong>posto sobre <strong>A</strong>djacente.</p>
+      <p>O detalhe genial: o valor de cada razão <strong>depende só do ângulo</strong>, não do tamanho do triângulo. Um ângulo de 30° tem sempre o mesmo seno, seja num triângulo minúsculo ou gigante.</p>
+    `,
+    ex:[
+      {enun:"A definição correta de seno de um ângulo é:",
+       alts:["cateto oposto ÷ hipotenusa","cateto adjacente ÷ hipotenusa","cateto oposto ÷ cateto adjacente","hipotenusa ÷ cateto oposto"],c:0,
+       exp:"Seno = Oposto sobre Hipotenusa (o 'SOH' do macete).",
+       expn:"Adjacente ÷ hipotenusa é o cosseno. Oposto ÷ adjacente é a tangente. A última está de cabeça pra baixo."},
+      {enun:"Num triângulo retângulo, o cateto oposto a α mede 5, o adjacente mede 12 e a hipotenusa mede 13. Qual é o sen α?",
+       alts:["5/13","12/13","5/12","13/5"],c:0,
+       exp:"sen α = oposto ÷ hipotenusa = 5/13.",
+       expn:"12/13 é o cosseno. 5/12 é a tangente. 13/5 está invertido."},
+      {enun:"No mesmo triângulo (oposto 5, adjacente 12, hipotenusa 13), qual é o cos α?",
+       alts:["12/13","5/13","12/5","13/12"],c:0,
+       exp:"cos α = adjacente ÷ hipotenusa = 12/13.",
+       expn:"5/13 é o seno. 12/5 é a tangente. 13/12 está invertido."},
+      {enun:"Ainda no triângulo (oposto 5, adjacente 12), qual é a tg α?",
+       alts:["5/12","12/5","5/13","1"],c:0,
+       exp:"tg α = oposto ÷ adjacente = 5/12.",
+       expn:"12/5 está invertido. 5/13 usa a hipotenusa (seria seno). 1 só seria tangente de 45°."}
+    ]
+  },
+  {
+    tag:"PRANCHA 03", titulo:"Os Ângulos Notáveis (30°, 45° e 60°)",
+    texto:`
+      <p>Três ângulos aparecem o tempo todo nas provas: <span class="hl">30°, 45° e 60°</span>. Eles são chamados de <strong>ângulos notáveis</strong> porque seus valores de seno, cosseno e tangente são fixos e vale a pena decorar.</p>
+      <table class="tab-nota">
+        <tr><th></th><th>30°</th><th>45°</th><th>60°</th></tr>
+        <tr><td>seno</td><td>1/2</td><td>√2/2</td><td>√3/2</td></tr>
+        <tr><td>cosseno</td><td>√3/2</td><td>√2/2</td><td>1/2</td></tr>
+        <tr><td>tangente</td><td>√3/3</td><td>1</td><td>√3</td></tr>
+      </table>
+      <p>Repare em dois padrões que ajudam a lembrar: o <strong>seno cresce</strong> de 30° para 60° (1/2 → √2/2 → √3/2) e o <strong>cosseno faz o contrário</strong>, vai diminuindo. E o seno de um é igual ao cosseno do outro: <span class="hl">sen 30° = cos 60°</span> e <span class="hl">sen 60° = cos 30°</span>.</p>
+      <div class="nota-obra"><b>Valores aproximados:</b> quando precisar de um número decimal, use √2 ≈ 1,41 e √3 ≈ 1,73. Assim, sen 60° = √3/2 ≈ 0,87.</div>
+    `,
+    ex:[
+      {enun:"Qual é o valor de sen 30°?",
+       alts:["1/2","√3/2","√2/2","1"],c:0,
+       exp:"sen 30° = 1/2. É o valor mais 'redondo' da tabela.",
+       expn:"√3/2 é o sen 60°. √2/2 é o sen 45°. 1 não aparece como seno de ângulo notável."},
+      {enun:"Qual é o valor de tg 45°?",
+       alts:["1","√3","√3/3","√2/2"],c:0,
+       exp:"tg 45° = 1. Faz sentido: a 45° o cateto oposto e o adjacente são iguais, e dividindo dá 1.",
+       expn:"√3 é tg 60°. √3/3 é tg 30°. √2/2 nem é valor de tangente notável."},
+      {enun:"Qual é o valor de cos 30°?",
+       alts:["√3/2","1/2","√2/2","√3/3"],c:0,
+       exp:"cos 30° = √3/2 ≈ 0,87.",
+       expn:"1/2 é o cos 60°. √2/2 é o cos 45°. √3/3 é a tg 30°, não um cosseno."},
+      {enun:"Qual é o valor de sen 60°? (dica: é igual ao cos 30°)",
+       alts:["√3/2","1/2","1","√2/2"],c:0,
+       exp:"sen 60° = √3/2, exatamente igual ao cos 30°.",
+       expn:"1/2 é o sen 30°. 1 não é seno notável. √2/2 é o sen 45°."}
+    ]
+  },
+  {
+    tag:"PRANCHA 04", titulo:"Resolvendo Problemas: rampas, torres e sombras",
+    texto:`
+      <p>Aqui está a parte que mais cai na prova: usar as razões para descobrir <strong>medidas que não dá para medir com régua</strong> — a altura de uma torre, o comprimento de uma rampa, a sombra de um poste.</p>
+      <p>Um roteiro simples resolve quase tudo:</p>
+      <div class="formula-bloco" style="text-align:left;font-size:14px;color:#cfe6f7;line-height:1.9;">
+        1 · Faça um desenho do triângulo<br>
+        2 · Marque o que o problema deu (ângulo + um lado)<br>
+        3 · Marque com uma letra o que ele pede (x)<br>
+        4 · Escolha sen, cos ou tg conforme os lados envolvidos<br>
+        5 · Monte a conta e resolva<br>
+        6 · Responda com a unidade (m, cm, km...)
+      </div>
+      <p>A escolha do passo 4 é a chave: se o problema mistura <strong>altura e a rampa/cabo (hipotenusa)</strong>, use <span class="hl">seno</span>. Se mistura <strong>altura e a distância no chão</strong>, use <span class="hl">tangente</span>.</p>
+    `,
+    ex:[
+      {enun:"Um teleférico usa um cabo de 400 m que sobe a 30° em relação ao solo. Que altura ele ganha do começo ao fim? (sen 30° = 1/2)",
+       alts:["200 m","400 m","100 m","346 m"],c:0,
+       exp:"O cabo é a hipotenusa e a altura é o oposto: sen 30° = altura ÷ 400 → altura = 0,5 × 400 = 200 m.",
+       expn:"400 m é o cabo inteiro, não a altura. 100 m usaria 1/4. 346 m seria com cos 30°, mas aqui a altura usa seno."},
+      {enun:"Uma rampa precisa subir 1,5 m de altura formando 30° com o chão. Qual deve ser o comprimento da rampa? (sen 30° = 1/2)",
+       alts:["3 m","1,5 m","0,75 m","6 m"],c:0,
+       exp:"sen 30° = altura ÷ rampa → 0,5 = 1,5 ÷ rampa → rampa = 1,5 ÷ 0,5 = 3 m.",
+       expn:"1,5 m é a altura, não a rampa. 0,75 m multiplicou em vez de dividir. 6 m exagerou na conta."},
+      {enun:"De um ponto a 50 m da base de uma torre, vê-se o topo com ângulo de 45°. Qual é a altura da torre? (tg 45° = 1)",
+       alts:["50 m","35 m","70 m","25 m"],c:0,
+       exp:"tg 45° = altura ÷ distância → 1 = altura ÷ 50 → altura = 50 m.",
+       expn:"As outras não saem de tg 45° = 1, que torna altura igual à distância (50 m)."},
+      {enun:"Uma escada de 8 m está apoiada na parede formando 60° com o chão. Que altura ela alcança na parede? (sen 60° = √3/2 ≈ 0,87)",
+       alts:["≈ 6,9 m","8 m","≈ 4 m","≈ 13,8 m"],c:0,
+       exp:"A escada é a hipotenusa: sen 60° = altura ÷ 8 → altura = 0,87 × 8 ≈ 6,9 m (ou 4√3 m).",
+       expn:"8 m é a escada inteira. 4 m usaria sen 30°. 13,8 m multiplicou errado."}
+    ]
+  },
+  {
+    tag:"PRANCHA 05", titulo:"Relações: identidade fundamental e tangente",
+    texto:`
+      <p>Existem duas relações que permitem descobrir uma razão a partir de outra, sem precisar do triângulo desenhado.</p>
+      <p>A primeira é a <span class="hl">identidade fundamental</span>:</p>
+      <div class="formula-bloco">sen²α + cos²α = 1</div>
+      <p>Ou seja, se você conhece o seno, consegue o cosseno (e vice-versa). A segunda relação liga a tangente às outras duas:</p>
+      <div class="formula-bloco">tg α = sen α ÷ cos α</div>
+      <p>E há um truque de ângulos que "se completam" (somam 90°): <span class="hl">sen α = cos(90° − α)</span>. Por isso sen 40° = cos 50°.</p>
+      <div class="nota-obra"><b>Problema de dois ângulos:</b> quando aparecem duas pessoas olhando o mesmo topo (como na Estátua), monte um triângulo para cada ângulo, ache as duas distâncias no chão e subtraia uma da outra.</div>
+    `,
+    ex:[
+      {enun:"Quanto vale sen²α + cos²α, para qualquer ângulo α?",
+       alts:["1","0","2","depende do ângulo"],c:0,
+       exp:"É a identidade fundamental: sen²α + cos²α = 1, sempre.",
+       expn:"Não dá 0 nem 2, e não depende do ângulo — esse é justamente o motivo de ela ser tão útil."},
+      {enun:"Sabendo que cos α = 3/5, qual é o sen α? (use sen²α + cos²α = 1)",
+       alts:["4/5","3/5","16/25","2/5"],c:0,
+       exp:"sen²α = 1 − (3/5)² = 1 − 9/25 = 16/25 → sen α = √(16/25) = 4/5.",
+       expn:"3/5 é o próprio cosseno. 16/25 é o sen² (faltou a raiz). 2/5 não fecha a conta."},
+      {enun:"Se sen α = 0,8 e cos α = 0,6, qual é a tg α?",
+       alts:["4/3 (≈ 1,33)","3/4 (0,75)","1,4","0,48"],c:0,
+       exp:"tg α = sen α ÷ cos α = 0,8 ÷ 0,6 = 8/6 = 4/3 ≈ 1,33.",
+       expn:"3/4 está invertido (cos ÷ sen). 1,4 é a soma 0,8+0,6. 0,48 é o produto, não a divisão."},
+      {enun:"Como sen α = cos(90° − α), o valor de sen 40° é igual a:",
+       alts:["cos 50°","cos 40°","cos 60°","cos 30°"],c:0,
+       exp:"90° − 40° = 50°, então sen 40° = cos 50°.",
+       expn:"Os ângulos precisam somar 90°: só o 50° completa o 40°."}
+    ]
+  }
+];
+
+/* ===================== ESTADO + SALVAMENTO ===================== */
+const CHAVE='kit_trig_leitura_estendida_v1';
+const TOTAL=SECOES.length;
+let estado={ desbloqueada:1, secoes:{}, ultimo:null };
+for(let i=1;i<=TOTAL;i++) estado.secoes[i]={ respostas:new Array(SECOES[i-1].ex.length).fill(null), corrigida:false, aprovada:false, acertos:0 };
+
+function salvar(){
+  estado.ultimo=Date.now();
+  try{ localStorage.setItem(CHAVE, JSON.stringify(estado)); }catch(e){}
+  pintarHora();
+}
+function pintarHora(){
+  if(!estado.ultimo){document.getElementById('save-time').textContent='';return;}
+  const d=new Date(estado.ultimo);
+  const f=n=>String(n).padStart(2,'0');
+  document.getElementById('save-time').textContent='· '+f(d.getDate())+'/'+f(d.getMonth()+1)+'/'+d.getFullYear()+' '+f(d.getHours())+':'+f(d.getMinutes());
+}
+function carregar(){
+  try{
+    const s=localStorage.getItem(CHAVE);
+    if(s){ const o=JSON.parse(s); if(o&&o.secoes){ estado=o; } }
+  }catch(e){}
+}
+function toast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+function exportar(){
+  const blob=new Blob([JSON.stringify(estado,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='progresso_leitura_estendida_trig.json'; a.click();
+  toast('Progresso exportado ✓');
+}
+function importar(ev){
+  const file=ev.target.files[0]; if(!file)return;
+  const r=new FileReader();
+  r.onload=e=>{ try{ const o=JSON.parse(e.target.result); if(o&&o.secoes){ estado=o; salvar(); render(); toast('Progresso importado ✓'); } else toast('Arquivo inválido'); }catch(err){ toast('Não consegui ler o arquivo'); } };
+  r.readAsText(file); ev.target.value='';
+}
+function zerarTudo(){
+  if(!confirm('Isso apaga TODO o progresso desta leitura (para outra criança usar). Tem certeza?'))return;
+  localStorage.removeItem(CHAVE);
+  estado={ desbloqueada:1, secoes:{}, ultimo:null };
+  for(let i=1;i<=TOTAL;i++) estado.secoes[i]={ respostas:new Array(SECOES[i-1].ex.length).fill(null), corrigida:false, aprovada:false, acertos:0 };
+  render(); toast('Tudo zerado ✓');
+}
+
+/* ===================== RENDER ===================== */
+function render(){
+  const wrap=document.getElementById('pranchas-wrap'); wrap.innerHTML='';
+  const dots=document.getElementById('dots'); dots.innerHTML='';
+
+  SECOES.forEach((sec,idx)=>{
+    const n=idx+1;
+    const st=estado.secoes[n];
+    const bloqueada = n>estado.desbloqueada;
+
+    // dot
+    const d=document.createElement('div');
+    d.className='dot'+(st.aprovada?' done':'')+(n===estado.desbloqueada&&!st.aprovada?' active':'')+(bloqueada?' locked':'');
+    d.textContent=st.aprovada?'✓':n;
+    d.onclick=()=>{ if(!bloqueada){ const el=document.getElementById('prancha-'+n); el.classList.add('aberto'); el.scrollIntoView({behavior:'smooth',block:'start'}); } };
+    dots.appendChild(d);
+
+    // prancha
+    const div=document.createElement('div');
+    div.className='prancha'+(bloqueada?' bloqueada':'')+(st.aprovada?' aprovada':'')+((n===estado.desbloqueada||st.aprovada)&&!bloqueada?' aberto':'');
+    div.id='prancha-'+n;
+    let exHtml='';
+    sec.ex.forEach((q,qi)=>{
+      exHtml+=`<div class="fix-q" id="fixq-${n}-${qi}">
+        <div class="fix-enun"><span class="qn">${qi+1}.</span>${q.enun}</div>
+        <div class="alts">${q.alts.map((a,ai)=>`<button class="alt" id="alt-${n}-${qi}-${ai}" onclick="selecionar(${n},${qi},${ai})"><span class="alt-l">${String.fromCharCode(65+ai)}</span><span>${a}</span></button>`).join('')}</div>
+        <div class="exp" id="exp-${n}-${qi}"></div>
+      </div>`;
+    });
+    div.innerHTML=`
+      ${bloqueada?`<div class="lock-overlay"><span class="lock-icon">🔒</span><span>APROVE A PRANCHA ANTERIOR (70%)</span></div>`:''}
+      <div class="prancha-head" onclick="toggle(${n})">
+        <span class="prancha-tag">${sec.tag}</span>
+        <span class="prancha-titulo">${sec.titulo}</span>
+        <span class="prancha-chev">▼</span>
+      </div>
+      <div class="prancha-body"><div class="body-inner">
+        <div class="texto">${sec.texto}</div>
+        <div class="fix-label">// EXERCÍCIOS DE FIXAÇÃO — acerte 70% para liberar a próxima prancha</div>
+        ${exHtml}
+        <div class="placar" id="placar-${n}"></div>
+        <div class="fix-actions">
+          <button class="btn btn-corrigir" id="corrigir-${n}" onclick="corrigir(${n})" disabled>CORRIGIR FIXAÇÃO</button>
+          <button class="btn btn-prox" id="prox-${n}" onclick="${n<TOTAL?`liberar(${n+1})`:'finalizar()'}">${n<TOTAL?'PRÓXIMA PRANCHA →':'✅ CONCLUIR OBRA'}</button>
+          <button class="btn btn-refazer" id="refazer-${n}" onclick="refazer(${n})">↺ REFAZER EXERCÍCIOS DESTA PRANCHA</button>
+        </div>
+      </div></div>
+    `;
+    wrap.appendChild(div);
+
+    // restaurar respostas
+    st.respostas.forEach((r,qi)=>{ if(r!==null){ const b=document.getElementById(`alt-${n}-${qi}-${r}`); if(b)b.classList.add('sel'); } });
+    if(st.corrigida) aplicarCorrecao(n,false);
+    else atualizarBotaoCorrigir(n);
+  });
+
+  atualizarBarra();
+  pintarHora();
+  if(estado.secoes[TOTAL].aprovada) document.getElementById('final').style.display='block';
+}
+
+function toggle(n){ document.getElementById('prancha-'+n).classList.toggle('aberto'); }
+
+function selecionar(n,qi,ai){
+  if(estado.secoes[n].corrigida) return;
+  estado.secoes[n].respostas[qi]=ai;
+  document.querySelectorAll(`#fixq-${n}-${qi} .alt`).forEach((b,j)=>b.classList.toggle('sel',j===ai));
+  atualizarBotaoCorrigir(n);
+  salvar();
+}
+
+function atualizarBotaoCorrigir(n){
+  const todas=estado.secoes[n].respostas.every(r=>r!==null);
+  const btn=document.getElementById('corrigir-'+n); if(btn) btn.disabled=!todas;
+}
+
+function corrigir(n){
+  const st=estado.secoes[n];
+  let acertos=0;
+  SECOES[n-1].ex.forEach((q,qi)=>{ if(st.respostas[qi]===q.c) acertos++; });
+  st.acertos=acertos; st.corrigida=true;
+  const total=SECOES[n-1].ex.length;
+  const meta=Math.ceil(total*0.7);
+  st.aprovada=acertos>=meta;
+  salvar();
+  aplicarCorrecao(n,true);
+}
+
+function aplicarCorrecao(n,scroll){
+  const st=estado.secoes[n];
+  const total=SECOES[n-1].ex.length;
+  const meta=Math.ceil(total*0.7);
+  SECOES[n-1].ex.forEach((q,qi)=>{
+    const escolha=st.respostas[qi];
+    document.querySelectorAll(`#fixq-${n}-${qi} .alt`).forEach(b=>b.disabled=true);
+    const certaBtn=document.getElementById(`alt-${n}-${qi}-${q.c}`);
+    if(certaBtn) certaBtn.classList.add('certa');
+    if(escolha!==null && escolha!==q.c){ const e=document.getElementById(`alt-${n}-${qi}-${escolha}`); if(e)e.classList.add('errou'); }
+    const exp=document.getElementById(`exp-${n}-${qi}`);
+    if(escolha===q.c){ exp.className='exp show ok'; exp.innerHTML=`✅ <b>Correto!</b> ${q.exp}`; }
+    else{ exp.className='exp show no'; exp.innerHTML=`❌ <b>Resposta certa: ${String.fromCharCode(65+q.c)})</b> ${q.alts[q.c]}.<br>${q.exp}<br><br><em>${q.expn}</em>`; }
+  });
+  const placar=document.getElementById('placar-'+n);
+  document.getElementById('corrigir-'+n).style.display='none';
+  if(st.aprovada){
+    placar.className='placar pass'; placar.style.display='block';
+    placar.innerHTML=`✓ ${st.acertos}/${total} acertos — PRANCHA APROVADA (meta: ${meta})`;
+    document.getElementById('prancha-'+n).classList.add('aprovada');
+    if(n<TOTAL && estado.desbloqueada<n+1){ /* aguarda clicar próximo */ }
+    document.getElementById('prox-'+n).style.display='block';
+  }else{
+    placar.className='placar fail'; placar.style.display='block';
+    placar.innerHTML=`✗ ${st.acertos}/${total} acertos — faltou pouco! Meta: ${meta}/${total}. Refaça para liberar a próxima.`;
+    document.getElementById('refazer-'+n).style.display='block';
+  }
+  // dot
+  render2dots();
+  if(scroll) document.getElementById('placar-'+n).scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function render2dots(){
+  SECOES.forEach((s,idx)=>{
+    const n=idx+1, st=estado.secoes[n], d=document.getElementById('dots').children[idx];
+    if(!d)return;
+    d.className='dot'+(st.aprovada?' done':'')+(n===estado.desbloqueada&&!st.aprovada?' active':'')+(n>estado.desbloqueada?' locked':'');
+    d.textContent=st.aprovada?'✓':n;
+  });
+}
+
+function refazer(n){
+  const st=estado.secoes[n];
+  st.respostas=new Array(SECOES[n-1].ex.length).fill(null);
+  st.corrigida=false; st.aprovada=false; st.acertos=0;
+  salvar(); render();
+  const el=document.getElementById('prancha-'+n); el.classList.add('aberto'); el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function liberar(n){
+  if(estado.desbloqueada<n) estado.desbloqueada=n;
+  salvar(); render();
+  const el=document.getElementById('prancha-'+n); el.classList.add('aberto');
+  setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),200);
+}
+
+function atualizarBarra(){
+  const aprov=Object.values(estado.secoes).filter(s=>s.aprovada).length;
+  document.getElementById('bar-fill').style.width=(aprov/TOTAL*100)+'%';
+  document.getElementById('prog-pct').textContent=Math.round(aprov/TOTAL*100)+'%';
+}
+
+function finalizar(){
+  estado.secoes[TOTAL].aprovada=true; salvar();
+  let totalAc=0,totalEx=0;
+  Object.values(estado.secoes).forEach(s=>{ totalAc+=s.acertos; });
+  SECOES.forEach(s=>totalEx+=s.ex.length);
+  document.getElementById('stats').innerHTML=`
+    <div class="stat"><div class="stat-n" style="color:var(--green)">${TOTAL}</div><div class="stat-l">PRANCHAS</div></div>
+    <div class="stat"><div class="stat-n" style="color:var(--cyan)">${totalAc}</div><div class="stat-l">ACERTOS</div></div>
+    <div class="stat"><div class="stat-n" style="color:var(--amber)">${totalEx}</div><div class="stat-l">EXERCÍCIOS</div></div>`;
+  document.getElementById('final').style.display='block';
+  setTimeout(()=>document.getElementById('final').scrollIntoView({behavior:'smooth'}),200);
+}
+
+/* INIT */
+carregar();
+render();
+if(estado.secoes[TOTAL] && estado.secoes[TOTAL].aprovada) finalizar();
+</script>
+</body>
+</html>

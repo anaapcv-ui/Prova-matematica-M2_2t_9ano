@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kit de Estudo — Trigonometria 9º ano</title>
+<link href="https://fonts.googleapis.com/css2?family=Saira:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a2440; --bg2:#0c2c4d; --paper:#0f3258; --paper2:#143e6b;
+    --line:rgba(150,200,255,.10); --line2:rgba(150,200,255,.22);
+    --ink:#e6effb; --ink2:#9bb6d6; --ink3:#6f8db0;
+    --cyan:#5ec8e8; --amber:#ffc24b; --white:#ffffff;
+    --green:#5fe0a0; --red:#ff7a8c;
+    --borda:#1c4570; --borda2:#2a5a8f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--ink);font-family:'Inter',sans-serif;font-size:17px;line-height:1.7;min-height:100vh;padding-bottom:60px;}
+  body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:38px 38px;pointer-events:none;z-index:0;}
+
+  header{position:relative;z-index:1;text-align:center;padding:56px 20px 30px;}
+  .kicker{font-family:'Space Mono',monospace;font-size:11px;color:var(--amber);letter-spacing:4px;margin-bottom:14px;}
+  header h1{font-family:'Saira',sans-serif;font-size:clamp(28px,6vw,52px);font-weight:800;color:var(--white);line-height:1.05;letter-spacing:.5px;}
+  header h1 span{color:var(--cyan);}
+  .header-sub{margin-top:14px;font-size:15px;color:var(--ink2);font-family:'Space Mono',monospace;letter-spacing:1px;}
+  .prova-badge{display:inline-block;margin-top:18px;background:rgba(255,194,75,.1);border:1px solid var(--amber);border-radius:22px;padding:8px 20px;font-family:'Space Mono',monospace;font-size:12px;color:var(--amber);letter-spacing:1px;}
+  .blue-rule{max-width:540px;margin:24px auto 0;height:1px;background:var(--line2);position:relative;}
+  .blue-rule::before,.blue-rule::after{content:'';position:absolute;top:-4px;width:9px;height:9px;border:1px solid var(--line2);transform:rotate(45deg);}
+  .blue-rule::before{left:0;}.blue-rule::after{right:0;}
+
+  .container{max-width:920px;margin:0 auto;padding:0 18px;position:relative;z-index:1;}
+
+  .sec-label{font-family:'Space Mono',monospace;font-size:12px;color:var(--cyan);letter-spacing:2px;margin:40px 0 16px;display:flex;align-items:center;gap:12px;}
+  .sec-label::after{content:'';flex:1;height:1px;background:var(--line2);}
+
+  /* CARDS DOS MATERIAIS */
+  .cards{display:grid;gap:16px;}
+  .card{display:flex;gap:18px;align-items:center;background:var(--paper);border:1px solid var(--borda2);border-radius:14px;padding:22px;text-decoration:none;color:inherit;transition:.25s;position:relative;overflow:hidden;}
+  .card:hover{border-color:var(--cyan);transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,.3);}
+  .card-num{font-family:'Space Mono',monospace;font-size:13px;font-weight:700;color:#06283a;background:var(--cyan);min-width:48px;height:48px;border-radius:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .card-ico{font-size:30px;flex-shrink:0;}
+  .card-body{flex:1;}
+  .card-body h3{font-family:'Saira',sans-serif;font-size:19px;font-weight:700;color:var(--white);margin-bottom:3px;}
+  .card-body p{font-size:14.5px;color:var(--ink2);line-height:1.5;}
+  .card-arrow{color:var(--ink3);font-size:20px;transition:.25s;}
+  .card:hover .card-arrow{color:var(--cyan);transform:translateX(4px);}
+  .card.extra{border-style:dashed;border-color:var(--amber);}
+  .card.extra .card-num{background:var(--amber);color:#3a2700;}
+  .card.extra:hover{border-color:var(--amber);}
+
+  /* ORDEM RECOMENDADA */
+  .ordem{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--paper);border:1px solid var(--borda2);border-radius:13px;padding:20px;}
+  .ordem-step{flex:1;min-width:130px;text-align:center;}
+  .ordem-step .os-ico{font-size:24px;}
+  .ordem-step .os-t{font-family:'Saira',sans-serif;font-weight:700;font-size:14px;color:var(--white);margin-top:4px;}
+  .ordem-step .os-d{font-size:12px;color:var(--ink2);}
+  .ordem-arrow{color:var(--amber);font-size:20px;font-weight:700;}
+
+  /* GRID COBERTURA */
+  .cov-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;}
+  .cov{background:var(--paper);border:1px solid var(--borda2);border-left:3px solid var(--cyan);border-radius:0 10px 10px 0;padding:14px 16px;}
+  .cov h4{font-family:'Saira',sans-serif;font-size:15px;color:var(--cyan);margin-bottom:5px;}
+  .cov p{font-size:13.5px;color:var(--ink2);line-height:1.45;}
+
+  /* CÓDIGO */
+  .box{background:var(--paper);border:1px solid var(--borda2);border-radius:13px;padding:24px;}
+  .box.amber{border-color:var(--amber);background:rgba(255,194,75,.05);}
+  .box h3{font-family:'Saira',sans-serif;font-size:18px;color:var(--white);margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+  .box p{font-size:15px;color:#d7e6f7;margin-bottom:12px;}
+  .box p:last-child{margin-bottom:0;}
+  .box b{color:var(--amber);}
+  .cod-exemplo{font-family:'Space Mono',monospace;font-size:20px;color:var(--green);background:var(--bg2);border:1px dashed var(--borda2);border-radius:9px;padding:12px;text-align:center;margin:12px 0;letter-spacing:3px;}
+  .cod-leg{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-family:'Space Mono',monospace;font-size:12px;color:var(--ink2);margin-top:8px;}
+  .cod-leg span b{color:var(--cyan);}
+
+  .dicas{list-style:none;}
+  .dicas li{font-size:15px;color:#d7e6f7;padding:9px 0 9px 30px;position:relative;border-bottom:1px solid var(--line);}
+  .dicas li:last-child{border-bottom:none;}
+  .dicas li::before{content:'▹';position:absolute;left:6px;color:var(--amber);font-size:16px;}
+
+  footer{text-align:center;margin-top:46px;font-family:'Space Mono',monospace;font-size:11px;color:var(--ink3);letter-spacing:1px;}
+
+  @media(max-width:560px){.card{flex-wrap:wrap;}.ordem-arrow{display:none;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kicker">// FÁBRICA DE MATERIAIS · 9º ANO</div>
+  <h1>ENGENHARIA DAS <span>SOMBRAS</span></h1>
+  <div class="header-sub">Kit de Estudo · Razões Trigonométricas (Cap. 10)</div>
+  <div class="prova-badge">📅 AVALIAÇÃO MENSAL 2 · 23/06 · Prof. Luís Gustavo</div>
+  <div class="blue-rule"></div>
+</header>
+
+<div class="container">
+
+  <div class="sec-label">// COMECE POR AQUI · ORDEM RECOMENDADA</div>
+  <div class="ordem">
+    <div class="ordem-step"><div class="os-ico">📐</div><div class="os-t">1. Leitura Estendida</div><div class="os-d">Aprender + praticar</div></div>
+    <div class="ordem-arrow">→</div>
+    <div class="ordem-step"><div class="os-ico">📑</div><div class="os-t">2. Resumo</div><div class="os-d">Revisar rápido</div></div>
+    <div class="ordem-arrow">→</div>
+    <div class="ordem-step"><div class="os-ico">📝</div><div class="os-t">3. Simulado</div><div class="os-d">Treinar como na prova</div></div>
+  </div>
+
+  <div class="sec-label">// OS MATERIAIS DO KIT</div>
+  <div class="cards">
+    <a class="card" href="leitura_estendida.html">
+      <div class="card-num">01</div><div class="card-ico">📐</div>
+      <div class="card-body"><h3>Leitura Estendida com Fixação</h3><p>Aprende cada conceito em "pranchas" e pratica logo em seguida. Só libera a próxima ao acertar 70% dos exercícios.</p></div>
+      <div class="card-arrow">→</div>
+    </a>
+    <a class="card" href="resumo.html">
+      <div class="card-num">02</div><div class="card-ico">📑</div>
+      <div class="card-body"><h3>Resumo Interativo</h3><p>Fórmulas, tabela dos ângulos notáveis, roteiro de problemas, pegadinhas e um Quiz Relâmpago de 5 perguntas.</p></div>
+      <div class="card-arrow">→</div>
+    </a>
+    <a class="card" href="simulado.html">
+      <div class="card-num">03</div><div class="card-ico">📝</div>
+      <div class="card-body"><h3>Simulado (30 questões)</h3><p>Questões inéditas no estilo da prova, com correção automática, código de liberação e gabarito comentado.</p></div>
+      <div class="card-arrow">→</div>
+    </a>
+    <a class="card extra" href="folha_regras_trig.pdf">
+      <div class="card-num">PDF</div><div class="card-ico">🖨️</div>
+      <div class="card-body"><h3>Folha de Regras (para imprimir)</h3><p>Um resumão de 1 folha, colorido por assunto, para colar na parede ou levar como cola autorizada de estudo. Extra do kit.</p></div>
+      <div class="card-arrow">↓</div>
+    </a>
+  </div>
+
+  <div class="sec-label">// O QUE ESTE KIT COBRE</div>
+  <div class="cov-grid">
+    <div class="cov"><h4>Lados do triângulo</h4><p>Hipotenusa, catetos oposto e adjacente.</p></div>
+    <div class="cov"><h4>As 3 razões</h4><p>Seno, cosseno e tangente (SOH-CAH-TOA).</p></div>
+    <div class="cov"><h4>Ângulos notáveis</h4><p>Tabela de 30°, 45° e 60°.</p></div>
+    <div class="cov"><h4>Aplicações</h4><p>Rampas, torres, sombras, telhados, teleféricos.</p></div>
+    <div class="cov"><h4>Dois ângulos</h4><p>Problemas com duas observações (tipo estátua).</p></div>
+    <div class="cov"><h4>Triângulo isósceles</h4><p>Retângulo com dois ângulos de 45°.</p></div>
+    <div class="cov"><h4>Identidade fundamental</h4><p>sen²α + cos²α = 1.</p></div>
+    <div class="cov"><h4>Relações</h4><p>tg = sen ÷ cos e ângulos complementares.</p></div>
+  </div>
+
+  <div class="sec-label">// PARA O RESPONSÁVEL · COMO FUNCIONA O CÓDIGO</div>
+  <div class="box amber">
+    <h3>🔐 O gabarito fica protegido por um código</h3>
+    <p>No Simulado, a criança responde tudo e só então o sistema mostra a nota junto com um <b>código único, gerado na hora</b>. O gabarito comentado só aparece depois que esse código é digitado.</p>
+    <div class="cod-exemplo">SIM-21-FW</div>
+    <div class="cod-leg">
+      <span><b>SIM</b> = simulado</span>
+      <span><b>21</b> = quantos acertou (de 30)</span>
+      <span><b>FW</b> = 2 letras sorteadas</span>
+    </div>
+    <p style="margin-top:14px;">A ideia é simples: a criança faz primeiro, com honestidade, e o(a) senhor(a) confere a nota só de olhar o código (o número do meio já diz quantas acertou). Se quiser abrir o gabarito você mesmo a qualquer momento, há também o código fixo do adulto: <b>ADULTO-OK</b>.</p>
+  </div>
+
+  <div class="sec-label">// DICAS PARA A FAMÍLIA</div>
+  <div class="box">
+    <ul class="dicas">
+      <li>Faça um material por vez, na ordem sugerida. A Leitura Estendida já trava sozinha se a criança correr demais sem entender.</li>
+      <li>Tudo é salvo automaticamente no aparelho. Dá para fechar e voltar depois que o progresso continua de onde parou.</li>
+      <li>Para outra criança usar do zero, use o botão <b>🗑️ Zerar tudo</b> no topo de cada material.</li>
+      <li>O botão <b>📥 Exportar</b> gera um arquivo do progresso (útil para passar de um aparelho para outro com o <b>📤 Importar</b>).</li>
+      <li>Mantenha os 4 arquivos (3 páginas + esta) na <b>mesma pasta</b> para os links funcionarem.</li>
+      <li>Imprima a <b>Folha de Regras</b> e deixe à vista nos dias antes da prova — repetição é o que fixa a tabela dos ângulos.</li>
+    </ul>
+  </div>
+
+  <footer>FÁBRICA DE MATERIAIS · Engenharia das Sombras · feito sob medida para a prova de 23/06</footer>
+</div>
+
+</body>
+</html>

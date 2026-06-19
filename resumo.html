@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resumo Interativo — Trigonometria 9º ano</title>
+<link href="https://fonts.googleapis.com/css2?family=Saira:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a2440; --bg2:#0c2c4d; --paper:#0f3258; --paper2:#143e6b;
+    --line:rgba(150,200,255,.10); --line2:rgba(150,200,255,.22);
+    --ink:#e6effb; --ink2:#9bb6d6; --ink3:#6f8db0;
+    --cyan:#5ec8e8; --amber:#ffc24b; --white:#ffffff;
+    --green:#5fe0a0; --red:#ff7a8c;
+    --borda:#1c4570; --borda2:#2a5a8f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--ink);font-family:'Inter',sans-serif;font-size:17px;line-height:1.7;min-height:100vh;padding-bottom:50px;}
+  body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:38px 38px;pointer-events:none;z-index:0;}
+
+  #save-bar{position:sticky;top:0;z-index:120;background:rgba(8,32,58,.97);border-bottom:1px solid var(--borda2);padding:8px 16px;backdrop-filter:blur(8px);display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-family:'Space Mono',monospace;font-size:11px;}
+  .save-info{color:var(--cyan);letter-spacing:.5px;}.save-info b{color:var(--ink);}
+  .save-btns{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap;}
+  .save-btn{background:transparent;border:1px solid var(--borda2);color:var(--ink2);font-family:'Space Mono',monospace;font-size:10px;padding:5px 10px;border-radius:6px;cursor:pointer;transition:.2s;letter-spacing:.5px;}
+  .save-btn:hover{border-color:var(--cyan);color:var(--cyan);}
+  .save-btn.danger:hover{border-color:var(--red);color:var(--red);}
+
+  header{position:relative;z-index:1;text-align:center;padding:42px 20px 24px;}
+  .kicker{font-family:'Space Mono',monospace;font-size:11px;color:var(--amber);letter-spacing:4px;margin-bottom:12px;}
+  header h1{font-family:'Saira',sans-serif;font-size:clamp(24px,5.5vw,44px);font-weight:800;color:var(--white);line-height:1.1;}
+  header h1 span{color:var(--cyan);}
+  .header-sub{margin-top:12px;font-size:14px;color:var(--ink2);font-family:'Space Mono',monospace;letter-spacing:1px;}
+
+  .container{max-width:920px;margin:0 auto;padding:0 18px;position:relative;z-index:1;}
+
+  /* TABS */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:26px;}
+  .tab{font-family:'Saira',sans-serif;font-weight:600;font-size:13px;letter-spacing:.5px;color:var(--ink2);background:var(--paper);border:1px solid var(--borda2);border-radius:9px;padding:9px 16px;cursor:pointer;transition:.2s;}
+  .tab:hover{border-color:var(--cyan);color:var(--cyan);}
+  .tab.active{background:var(--cyan);border-color:var(--cyan);color:#06283a;}
+
+  .pane{display:none;animation:fade .35s;}
+  .pane.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+  .pane-title{font-family:'Saira',sans-serif;font-size:21px;font-weight:700;color:var(--white);margin-bottom:6px;display:flex;align-items:center;gap:10px;}
+  .pane-title .ico{font-size:22px;}
+  .pane-sub{font-size:14.5px;color:var(--ink2);margin-bottom:22px;}
+
+  /* FLIP CARDS */
+  .flip-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-bottom:20px;}
+  .flip{background:transparent;perspective:1200px;height:210px;cursor:pointer;}
+  .flip-inner{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d;}
+  .flip.flipped .flip-inner{transform:rotateY(180deg);}
+  .flip-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;border:1px solid var(--borda2);padding:22px;display:flex;flex-direction:column;justify-content:center;}
+  .flip-front{background:var(--paper2);align-items:center;text-align:center;}
+  .flip-front .fc-ico{font-size:34px;margin-bottom:12px;}
+  .flip-front .fc-nome{font-family:'Saira',sans-serif;font-size:24px;font-weight:800;color:var(--cyan);}
+  .flip-front .fc-hint{font-family:'Space Mono',monospace;font-size:10px;color:var(--ink3);margin-top:14px;letter-spacing:1px;}
+  .flip-back{background:var(--bg2);transform:rotateY(180deg);border-color:var(--cyan);}
+  .flip-back .fb-formula{font-family:'Space Mono',monospace;font-size:15px;color:var(--amber);margin-bottom:10px;line-height:1.6;}
+  .flip-back .fb-txt{font-size:14px;color:#d7e6f7;line-height:1.55;}
+  .flip-back .fb-ex{font-family:'Space Mono',monospace;font-size:12.5px;color:var(--green);margin-top:10px;}
+
+  .destaque{background:rgba(94,200,232,.07);border:1px solid var(--cyan);border-radius:12px;padding:18px 20px;margin:18px 0;text-align:center;}
+  .destaque .big{font-family:'Saira',sans-serif;font-size:clamp(20px,5vw,30px);font-weight:800;color:var(--white);letter-spacing:2px;}
+  .destaque .big b{color:var(--cyan);}
+  .destaque .small{font-size:14px;color:var(--ink2);margin-top:8px;}
+
+  /* TABELA */
+  .tab-nota{width:100%;border-collapse:collapse;margin:8px 0 20px;font-family:'Space Mono',monospace;font-size:clamp(14px,3.4vw,18px);}
+  .tab-nota th,.tab-nota td{border:1px solid var(--borda2);padding:13px 8px;text-align:center;}
+  .tab-nota th{background:var(--cyan);color:#06283a;font-weight:700;}
+  .tab-nota td:first-child{background:var(--paper2);color:var(--amber);font-weight:700;}
+  .tab-nota td{color:var(--ink);background:var(--paper);}
+
+  /* VS CARD */
+  .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;margin:18px 0;}
+  .vs-side{background:var(--paper);border:1px solid var(--borda2);border-radius:12px;padding:18px;text-align:center;}
+  .vs-side h4{font-family:'Saira',sans-serif;font-size:16px;color:var(--cyan);margin-bottom:8px;}
+  .vs-side p{font-size:14px;color:#d7e6f7;}
+  .vs-mid{font-family:'Saira',sans-serif;font-weight:800;color:var(--amber);font-size:18px;}
+
+  /* TIMELINE / ROTEIRO */
+  .timeline{position:relative;padding-left:34px;margin:10px 0;}
+  .timeline::before{content:'';position:absolute;left:13px;top:6px;bottom:6px;width:2px;background:var(--borda2);}
+  .step{position:relative;margin-bottom:16px;background:var(--paper);border:1px solid var(--borda2);border-radius:11px;padding:14px 18px;}
+  .step::before{content:attr(data-n);position:absolute;left:-34px;top:14px;width:26px;height:26px;background:var(--cyan);color:#06283a;border-radius:7px;display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-weight:700;font-size:13px;}
+  .step h4{font-family:'Saira',sans-serif;font-size:15px;color:var(--white);margin-bottom:3px;}
+  .step p{font-size:14px;color:var(--ink2);}
+
+  .info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:18px 0;}
+  .info-card{background:var(--paper);border:1px solid var(--borda2);border-radius:12px;padding:18px;}
+  .info-card h4{font-family:'Saira',sans-serif;font-size:16px;color:var(--cyan);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+  .info-card .formula-bloco{background:var(--bg2);border:1px dashed var(--borda2);border-radius:9px;padding:12px;text-align:center;font-family:'Space Mono',monospace;font-size:16px;color:var(--amber);margin-bottom:10px;}
+  .info-card p{font-size:14px;color:#d7e6f7;line-height:1.55;}
+
+  /* POST-ITS */
+  .postit-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;}
+  .postit{background:linear-gradient(135deg,#ffdf8a,#ffc24b);color:#3a2a05;border-radius:4px;padding:18px;font-size:14.5px;line-height:1.5;box-shadow:0 6px 18px rgba(0,0,0,.3);transform:rotate(-1.2deg);position:relative;}
+  .postit:nth-child(even){transform:rotate(1.4deg);background:linear-gradient(135deg,#ffe9a8,#ffd66b);}
+  .postit::before{content:'';position:absolute;top:-9px;left:50%;transform:translateX(-50%);width:46px;height:16px;background:rgba(255,255,255,.45);border-radius:2px;}
+  .postit b{display:block;font-family:'Saira',sans-serif;font-size:15px;margin-bottom:6px;}
+
+  /* GLOSSÁRIO */
+  .gloss-item{background:var(--paper);border:1px solid var(--borda2);border-left:3px solid var(--cyan);border-radius:0 10px 10px 0;padding:14px 18px;margin-bottom:11px;}
+  .gloss-item dt{font-family:'Saira',sans-serif;font-weight:700;color:var(--cyan);font-size:16px;margin-bottom:4px;}
+  .gloss-item dd{font-size:14.5px;color:#d7e6f7;}
+
+  /* QUIZ RELÂMPAGO */
+  .quiz-q{background:var(--paper);border:1px solid var(--borda2);border-radius:12px;padding:18px;margin-bottom:14px;}
+  .quiz-enun{font-size:15.5px;font-weight:600;color:#e2eefb;margin-bottom:13px;}
+  .quiz-enun .qn{font-family:'Space Mono',monospace;color:var(--cyan);margin-right:6px;}
+  .qalt{display:flex;align-items:center;gap:10px;background:transparent;border:1px solid var(--borda2);border-radius:9px;padding:10px 13px;cursor:pointer;color:var(--ink);font-size:14.5px;text-align:left;width:100%;margin-bottom:8px;transition:.2s;}
+  .qalt:hover:not(:disabled){border-color:var(--cyan);}
+  .qalt.sel{border-color:var(--amber);background:rgba(255,194,75,.08);}
+  .qalt.certa{border-color:var(--green)!important;background:rgba(95,224,160,.1)!important;color:var(--green);}
+  .qalt.errou{border-color:var(--red)!important;background:rgba(255,122,140,.1)!important;color:var(--red);}
+  .qalt-l{min-width:24px;height:24px;background:var(--paper2);border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;color:var(--ink3);flex-shrink:0;}
+  .qalt.sel .qalt-l{background:var(--amber);color:#3a2700;}.qalt.certa .qalt-l{background:var(--green);color:#06351f;}.qalt.errou .qalt-l{background:var(--red);color:#3a0010;}
+  .btn{font-family:'Saira',sans-serif;font-weight:700;font-size:13px;letter-spacing:1.5px;border-radius:9px;cursor:pointer;transition:.25s;padding:13px 26px;border:2px solid;}
+  .btn-verif{background:transparent;border-color:var(--cyan);color:var(--cyan);width:100%;}
+  .btn-verif:hover:not(:disabled){background:var(--cyan);color:#06283a;}
+  .btn-verif:disabled{opacity:.3;cursor:not-allowed;}
+  #quiz-result{display:none;text-align:center;margin-top:16px;padding:16px;border-radius:11px;background:var(--bg2);border:1px solid var(--cyan);font-family:'Saira',sans-serif;font-size:18px;color:var(--white);}
+  #quiz-result b{color:var(--green);}
+
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--paper2);border:1px solid var(--cyan);color:var(--ink);font-family:'Space Mono',monospace;font-size:12px;padding:12px 20px;border-radius:10px;z-index:300;transition:transform .3s;}
+  .toast.show{transform:translateX(-50%) translateY(0);}
+
+  @media(max-width:560px){.vs{grid-template-columns:1fr;}.save-btns{margin-left:0;}}
+</style>
+</head>
+<body>
+
+<div id="save-bar">
+  <span class="save-info">💾 <b>Resumo — Quiz Relâmpago salvo automaticamente</b></span>
+  <span class="save-info" id="save-time"></span>
+  <div class="save-btns">
+    <button class="save-btn" onclick="exportar()">📥 EXPORTAR</button>
+    <button class="save-btn" onclick="document.getElementById('imp-file').click()">📤 IMPORTAR</button>
+    <button class="save-btn danger" onclick="zerarTudo()">🗑️ ZERAR TUDO</button>
+    <input type="file" id="imp-file" accept=".json" style="display:none" onchange="importar(event)">
+  </div>
+</div>
+
+<header>
+  <div class="kicker">// 9º ANO · MATEMÁTICA · CAP. 10</div>
+  <h1>RESUMO — RAZÕES <span>TRIGONOMÉTRICAS</span></h1>
+  <div class="header-sub">Engenharia das Sombras · revise rápido antes do simulado</div>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab active" onclick="abrir(0,this)">📐 As 3 Razões</button>
+    <button class="tab" onclick="abrir(1,this)">⭐ Ângulos Notáveis</button>
+    <button class="tab" onclick="abrir(2,this)">🗺️ Roteiro</button>
+    <button class="tab" onclick="abrir(3,this)">🔗 Relações</button>
+    <button class="tab" onclick="abrir(4,this)">⚠️ Pegadinhas</button>
+    <button class="tab" onclick="abrir(5,this)">📖 Glossário</button>
+    <button class="tab" onclick="abrir(6,this)">⚡ Quiz Relâmpago</button>
+  </div>
+
+  <!-- TAB 0: AS 3 RAZÕES -->
+  <div class="pane active">
+    <div class="pane-title"><span class="ico">📐</span>As três razões trigonométricas</div>
+    <div class="pane-sub">Toque em cada ficha para virar e ver a fórmula com exemplo.</div>
+    <div class="flip-grid">
+      <div class="flip" onclick="this.classList.toggle('flipped')">
+        <div class="flip-inner">
+          <div class="flip-face flip-front"><div class="fc-ico">📏</div><div class="fc-nome">SENO</div><div class="fc-hint">TOQUE PARA VIRAR</div></div>
+          <div class="flip-face flip-back"><div class="fb-formula">sen α = oposto ÷ hipotenusa</div><div class="fb-txt">Liga a <b>altura</b> com a <b>rampa/cabo</b> (hipotenusa).</div><div class="fb-ex">Ex: oposto 3, hip 5 → 3/5 = 0,6</div></div>
+        </div>
+      </div>
+      <div class="flip" onclick="this.classList.toggle('flipped')">
+        <div class="flip-inner">
+          <div class="flip-face flip-front"><div class="fc-ico">📐</div><div class="fc-nome">COSSENO</div><div class="fc-hint">TOQUE PARA VIRAR</div></div>
+          <div class="flip-face flip-back"><div class="fb-formula">cos α = adjacente ÷ hipotenusa</div><div class="fb-txt">Liga a <b>distância no chão</b> com a <b>rampa</b> (hipotenusa).</div><div class="fb-ex">Ex: adjacente 4, hip 5 → 4/5 = 0,8</div></div>
+        </div>
+      </div>
+      <div class="flip" onclick="this.classList.toggle('flipped')">
+        <div class="flip-inner">
+          <div class="flip-face flip-front"><div class="fc-ico">📈</div><div class="fc-nome">TANGENTE</div><div class="fc-hint">TOQUE PARA VIRAR</div></div>
+          <div class="flip-face flip-back"><div class="fb-formula">tg α = oposto ÷ adjacente</div><div class="fb-txt">Liga a <b>altura</b> com a <b>distância no chão</b>. A única que <b>não</b> usa a hipotenusa!</div><div class="fb-ex">Ex: oposto 3, adjacente 4 → 3/4 = 0,75</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="destaque">
+      <div class="big"><b>S</b>OH · <b>C</b>AH · <b>T</b>OA</div>
+      <div class="small"><b>S</b>eno = <b>O</b>posto/<b>H</b>ipotenusa · <b>C</b>osseno = <b>A</b>djacente/<b>H</b>ipotenusa · <b>T</b>angente = <b>O</b>posto/<b>A</b>djacente</div>
+    </div>
+    <div class="info-card"><p>💡 <b>Lembre-se:</b> o valor da razão depende só do <b>ângulo</b>, nunca do tamanho do triângulo. Um ângulo de 30° tem sempre o mesmo seno.</p></div>
+  </div>
+
+  <!-- TAB 1: NOTÁVEIS -->
+  <div class="pane">
+    <div class="pane-title"><span class="ico">⭐</span>Tabela dos ângulos notáveis</div>
+    <div class="pane-sub">Os valores que mais aparecem na prova. Vale a pena decorar esta tabela!</div>
+    <table class="tab-nota">
+      <tr><th></th><th>30°</th><th>45°</th><th>60°</th></tr>
+      <tr><td>seno</td><td>1/2</td><td>√2/2</td><td>√3/2</td></tr>
+      <tr><td>cosseno</td><td>√3/2</td><td>√2/2</td><td>1/2</td></tr>
+      <tr><td>tangente</td><td>√3/3</td><td>1</td><td>√3</td></tr>
+    </table>
+    <div class="vs">
+      <div class="vs-side"><h4>Seno SOBE ↗</h4><p>De 30° a 60°: 1/2 → √2/2 → √3/2</p></div>
+      <div class="vs-mid">×</div>
+      <div class="vs-side"><h4>Cosseno DESCE ↘</h4><p>De 30° a 60°: √3/2 → √2/2 → 1/2</p></div>
+    </div>
+    <div class="postit-grid">
+      <div class="postit"><b>Espelho 🪞</b>sen 30° = cos 60° e sen 60° = cos 30°. O seno de um é o cosseno do "irmão" que completa 90°.</div>
+      <div class="postit"><b>Valores aproximados</b>√2 ≈ 1,41 e √3 ≈ 1,73. Então sen 60° = √3/2 ≈ 0,87 e tg 60° = √3 ≈ 1,73.</div>
+      <div class="postit"><b>O fácil de lembrar</b>tg 45° = 1 (os catetos são iguais). sen 45° = cos 45° = √2/2.</div>
+    </div>
+  </div>
+
+  <!-- TAB 2: ROTEIRO -->
+  <div class="pane">
+    <div class="pane-title"><span class="ico">🗺️</span>Roteiro para resolver problemas</div>
+    <div class="pane-sub">O passo a passo que destrava quase toda questão de aplicação.</div>
+    <div class="timeline">
+      <div class="step" data-n="1"><h4>Desenhe o triângulo</h4><p>Faça um esboço simples da situação (torre, rampa, sombra...).</p></div>
+      <div class="step" data-n="2"><h4>Marque o que foi dado</h4><p>Geralmente um ângulo e um lado. Marque o ângulo reto (90°).</p></div>
+      <div class="step" data-n="3"><h4>Chame de x o que ele pede</h4><p>A altura, a distância ou a rampa que você precisa achar.</p></div>
+      <div class="step" data-n="4"><h4>Escolha sen, cos ou tg</h4><p>Veja quais lados estão na conta e escolha a razão certa (ver dica abaixo).</p></div>
+      <div class="step" data-n="5"><h4>Monte e resolva</h4><p>Substitua o valor do seno/cosseno/tangente e isole o x.</p></div>
+      <div class="step" data-n="6"><h4>Responda com a unidade</h4><p>Não esqueça: metros, centímetros, quilômetros...</p></div>
+    </div>
+    <div class="info-grid">
+      <div class="info-card"><h4>📏 Use SENO quando...</h4><p>a conta envolve a <b>altura</b> e a <b>rampa/cabo/escada</b> (hipotenusa).</p></div>
+      <div class="info-card"><h4>📈 Use TANGENTE quando...</h4><p>a conta envolve a <b>altura</b> e a <b>distância no chão</b> (os dois catetos).</p></div>
+      <div class="info-card"><h4>📐 Use COSSENO quando...</h4><p>a conta envolve a <b>distância no chão</b> e a <b>rampa</b> (hipotenusa).</p></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: RELAÇÕES -->
+  <div class="pane">
+    <div class="pane-title"><span class="ico">🔗</span>Relações trigonométricas</div>
+    <div class="pane-sub">Atalhos para achar uma razão a partir de outra.</div>
+    <div class="info-grid">
+      <div class="info-card"><h4>① Identidade fundamental</h4><div class="formula-bloco">sen²α + cos²α = 1</div><p>Conhecendo o seno, ache o cosseno (e vice-versa). Ex: cos = 3/5 → sen² = 1 − 9/25 = 16/25 → sen = 4/5.</p></div>
+      <div class="info-card"><h4>② Tangente</h4><div class="formula-bloco">tg α = sen α ÷ cos α</div><p>A tangente é o seno dividido pelo cosseno. Ex: sen 0,8 e cos 0,6 → tg = 0,8/0,6 = 4/3.</p></div>
+      <div class="info-card"><h4>③ Ângulos complementares</h4><div class="formula-bloco">sen α = cos(90° − α)</div><p>Ângulos que somam 90° trocam seno por cosseno. Ex: sen 40° = cos 50°.</p></div>
+      <div class="info-card"><h4>④ Problema de dois ângulos</h4><p>Quando duas pessoas olham o mesmo topo: monte um triângulo para cada ângulo, ache as duas distâncias no chão e <b>subtraia</b> uma da outra para achar a distância entre elas.</p></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: PEGADINHAS -->
+  <div class="pane">
+    <div class="pane-title"><span class="ico">⚠️</span>Pegadinhas que derrubam na prova</div>
+    <div class="pane-sub">Leia com atenção — são os erros que mais aparecem.</div>
+    <div class="postit-grid">
+      <div class="postit"><b>⚠ O cabo é a hipotenusa</b>Em rampa, cabo de teleférico ou escada, esse comprimento é a <b>hipotenusa</b> — não a altura. Para a altura, use o seno.</div>
+      <div class="postit"><b>⚠ Tangente não usa hipotenusa</b>Seno e cosseno usam a hipotenusa; a tangente usa só os <b>dois catetos</b>.</div>
+      <div class="postit"><b>⚠ sen²α é (sen α)²</b>Primeiro calcula o seno, depois eleva ao quadrado. Não é o seno de α².</div>
+      <div class="postit"><b>⚠ Não esqueça a raiz</b>Na identidade fundamental, depois de achar sen²α você precisa tirar a <b>raiz</b> para achar sen α.</div>
+      <div class="postit"><b>⚠ Oposto ≠ adjacente</b>Oposto fica de frente para o ângulo; adjacente <b>encosta</b> nele. Trocar os dois muda tudo.</div>
+      <div class="postit"><b>⚠ Ângulo de elevação</b>"Olhar o topo a X° de distância no chão" pede <b>tangente</b> (altura e chão).</div>
+      <div class="postit"><b>⚠ Dois ângulos → subtraia</b>Em problema de duas pessoas vendo o mesmo topo, a resposta costuma ser a <b>diferença</b> entre as distâncias.</div>
+      <div class="postit"><b>⚠ Triângulo isósceles retângulo</b>Tem dois ângulos de 45°. Use sen 45° ou cos 45° (= √2/2) para achar os catetos a partir da hipotenusa.</div>
+    </div>
+  </div>
+
+  <!-- TAB 5: GLOSSÁRIO -->
+  <div class="pane">
+    <div class="pane-title"><span class="ico">📖</span>Glossário</div>
+    <div class="pane-sub">As palavras-chave do capítulo, em linguagem simples.</div>
+    <dl>
+      <div class="gloss-item"><dt>Hipotenusa</dt><dd>O maior lado do triângulo retângulo, sempre de frente para o ângulo de 90°.</dd></div>
+      <div class="gloss-item"><dt>Cateto</dt><dd>Cada um dos dois lados que formam o ângulo reto.</dd></div>
+      <div class="gloss-item"><dt>Cateto oposto</dt><dd>O cateto que fica de frente para o ângulo escolhido (não encosta nele).</dd></div>
+      <div class="gloss-item"><dt>Cateto adjacente</dt><dd>O cateto que toca o ângulo escolhido, junto com a hipotenusa.</dd></div>
+      <div class="gloss-item"><dt>Seno (sen)</dt><dd>Razão entre o cateto oposto e a hipotenusa.</dd></div>
+      <div class="gloss-item"><dt>Cosseno (cos)</dt><dd>Razão entre o cateto adjacente e a hipotenusa.</dd></div>
+      <div class="gloss-item"><dt>Tangente (tg)</dt><dd>Razão entre o cateto oposto e o cateto adjacente.</dd></div>
+      <div class="gloss-item"><dt>Ângulo notável</dt><dd>Os ângulos 30°, 45° e 60°, cujos valores de seno, cosseno e tangente são fixos e conhecidos.</dd></div>
+      <div class="gloss-item"><dt>Ângulo de elevação</dt><dd>O ângulo que a linha de visão faz com a horizontal ao olhar para cima (o topo de algo).</dd></div>
+      <div class="gloss-item"><dt>Identidade fundamental</dt><dd>A relação sen²α + cos²α = 1, válida para qualquer ângulo.</dd></div>
+      <div class="gloss-item"><dt>Razão trigonométrica</dt><dd>Divisão entre dois lados do triângulo retângulo (seno, cosseno ou tangente).</dd></div>
+    </dl>
+  </div>
+
+  <!-- TAB 6: QUIZ RELÂMPAGO -->
+  <div class="pane">
+    <div class="pane-title"><span class="ico">⚡</span>Quiz Relâmpago</div>
+    <div class="pane-sub">5 perguntas rápidas para testar se o resumo "pegou". Suas respostas ficam salvas.</div>
+    <div id="quiz-wrap"></div>
+    <button class="btn btn-verif" id="btn-verif" onclick="verificar()" disabled>VERIFICAR RESPOSTAS</button>
+    <div id="quiz-result"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const QUIZ=[
+  {enun:"Qual é o valor de sen 45°?",alts:["√2/2","1/2","√3/2","1"],c:0,
+   exp:"sen 45° = √2/2 (≈ 0,71). A 45° o seno e o cosseno são iguais."},
+  {enun:"Numa rampa, qual razão liga a ALTURA com o comprimento da RAMPA (hipotenusa)?",alts:["Seno","Tangente","Cosseno","Nenhuma"],c:0,
+   exp:"Altura = oposto e rampa = hipotenusa → seno (oposto ÷ hipotenusa)."},
+  {enun:"Se cos α = 0,6, quanto vale sen α? (use sen²α + cos²α = 1)",alts:["0,8","0,6","0,36","0,4"],c:0,
+   exp:"sen² = 1 − 0,36 = 0,64 → sen = √0,64 = 0,8."},
+  {enun:"Qual é o valor de tg 60°?",alts:["√3","1","√3/3","√2/2"],c:0,
+   exp:"tg 60° = √3 ≈ 1,73."},
+  {enun:"De 30 m da base de uma torre, vê-se o topo a 45°. Qual a altura? (tg 45° = 1)",alts:["30 m","15 m","45 m","60 m"],c:0,
+   exp:"tg 45° = altura ÷ 30 → 1 = altura ÷ 30 → altura = 30 m."}
+];
+
+const CHAVE='kit_trig_resumo_v1';
+let estado={ respostas:new Array(QUIZ.length).fill(null), verificado:false, ultimo:null };
+
+function salvar(){ estado.ultimo=Date.now(); try{localStorage.setItem(CHAVE,JSON.stringify(estado));}catch(e){} pintarHora(); }
+function pintarHora(){ if(!estado.ultimo){document.getElementById('save-time').textContent='';return;} const d=new Date(estado.ultimo),f=n=>String(n).padStart(2,'0'); document.getElementById('save-time').textContent='· '+f(d.getDate())+'/'+f(d.getMonth()+1)+'/'+d.getFullYear()+' '+f(d.getHours())+':'+f(d.getMinutes()); }
+function carregar(){ try{const s=localStorage.getItem(CHAVE); if(s){const o=JSON.parse(s); if(o&&o.respostas)estado=o;}}catch(e){} }
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+function exportar(){const b=new Blob([JSON.stringify(estado,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='progresso_resumo_trig.json';a.click();toast('Exportado ✓');}
+function importar(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{try{const o=JSON.parse(e.target.result);if(o&&o.respostas){estado=o;salvar();render();toast('Importado ✓');}else toast('Arquivo inválido');}catch(err){toast('Não consegui ler');}};r.readAsText(f);ev.target.value='';}
+function zerarTudo(){if(!confirm('Apaga as respostas do Quiz Relâmpago. Continuar?'))return;localStorage.removeItem(CHAVE);estado={respostas:new Array(QUIZ.length).fill(null),verificado:false,ultimo:null};render();toast('Zerado ✓');}
+
+function abrir(i,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.pane')[i].classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function render(){
+  const wrap=document.getElementById('quiz-wrap'); wrap.innerHTML='';
+  QUIZ.forEach((q,i)=>{
+    const div=document.createElement('div'); div.className='quiz-q'; div.id='qq-'+i;
+    div.innerHTML=`<div class="quiz-enun"><span class="qn">${i+1}.</span>${q.enun}</div>
+      ${q.alts.map((a,ai)=>`<button class="qalt" id="qa-${i}-${ai}" onclick="sel(${i},${ai})"><span class="qalt-l">${String.fromCharCode(65+ai)}</span><span>${a}</span></button>`).join('')}
+      <div class="exp" id="qexp-${i}" style="display:none;font-size:13.5px;margin-top:8px;color:#a8e8c8;"></div>`;
+    wrap.appendChild(div);
+    if(estado.respostas[i]!==null){const b=document.getElementById(`qa-${i}-${estado.respostas[i]}`);if(b)b.classList.add('sel');}
+  });
+  document.getElementById('btn-verif').disabled=!estado.respostas.every(r=>r!==null);
+  if(estado.verificado) aplicar();
+  pintarHora();
+}
+function sel(i,ai){
+  if(estado.verificado)return;
+  estado.respostas[i]=ai;
+  document.querySelectorAll(`#qq-${i} .qalt`).forEach((b,j)=>b.classList.toggle('sel',j===ai));
+  document.getElementById('btn-verif').disabled=!estado.respostas.every(r=>r!==null);
+  salvar();
+}
+function verificar(){ estado.verificado=true; salvar(); aplicar(); }
+function aplicar(){
+  let ac=0;
+  QUIZ.forEach((q,i)=>{
+    document.querySelectorAll(`#qq-${i} .qalt`).forEach(b=>b.disabled=true);
+    const esc=estado.respostas[i];
+    document.getElementById(`qa-${i}-${q.c}`).classList.add('certa');
+    if(esc!==null&&esc!==q.c) document.getElementById(`qa-${i}-${esc}`).classList.add('errou');
+    if(esc===q.c) ac++;
+    const ex=document.getElementById('qexp-'+i); ex.style.display='block';
+    ex.style.color = esc===q.c?'#a8e8c8':'#f0b8c0';
+    ex.innerHTML=(esc===q.c?'✅ ':'❌ ')+q.exp;
+  });
+  const r=document.getElementById('quiz-result'); r.style.display='block';
+  r.innerHTML=`Você acertou <b>${ac}</b> de ${QUIZ.length}! ${ac>=4?'🏆 Mandou bem!':ac>=3?'👍 Quase lá, revise as pegadinhas.':'📚 Vale reler o resumo e tentar de novo.'}`;
+  document.getElementById('btn-verif').style.display='none';
+}
+
+carregar();
+render();
+</script>
+</body>
+</html>
